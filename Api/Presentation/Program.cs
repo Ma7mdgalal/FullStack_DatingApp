@@ -5,7 +5,15 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 builder.Services.AddControllers();
 builder.Services.AddSwaggerGen();
-
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("AllowAll", builder =>
+    {
+        builder.AllowAnyOrigin()
+               .AllowAnyMethod()
+               .AllowAnyHeader();
+    });
+});
 // Configure DbContext
 builder.Services.ConfigureDbContext(builder.Configuration);
 
@@ -14,6 +22,7 @@ builder.Services.ConfigureRepositories();
 
 
 var app = builder.Build();
+app.UseCors("AllowAll");
 app.UseMiddleware<GlobalException>();
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
